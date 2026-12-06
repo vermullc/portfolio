@@ -20,3 +20,24 @@ if (navCollapseEl && siteNavEl) {
         siteNavEl.style.setProperty("--collapse-extra", "0px");
     });
 }
+// Remembers which nav link was active on the previous page. If the new
+// page has the same one active (for example, going from the Projects list
+// into a project), the underline animation is skipped so it doesn't
+// replay on a link that was already selected. Coming from a different
+// section still animates it in.
+if (siteNavEl) {
+    const activeLink = siteNavEl.querySelector(".navbar-nav > .nav-item > .nav-link.active");
+
+    if (activeLink) {
+        const section = activeLink.textContent.trim();
+
+        try {
+            if (sessionStorage.getItem("navSection") === section) {
+                siteNavEl.classList.add("nav-same-section");
+            }
+            sessionStorage.setItem("navSection", section);
+        } catch (e) {
+            // storage blocked: the underline just animates every time
+        }
+    }
+}

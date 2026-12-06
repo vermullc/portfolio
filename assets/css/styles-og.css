@@ -1,0 +1,776 @@
+/* =========================================================
+   Global Theme Variables
+   ========================================================= */
+
+/* Site-wide custom colors */
+:root {
+    --brand-accent: #0d6efd;
+    --brand-accent-hover: #0b5ed7;
+}
+
+/* Light mode Bootstrap variable overrides */
+html[data-bs-theme="light"] {
+    --bs-body-bg: #ffffff;
+    --bs-body-color: #212529;
+    --bs-border-color: #dee2e6;
+    --bs-link-color: var(--brand-accent);
+    --bs-link-hover-color: var(--brand-accent-hover);
+}
+
+/* Dark mode Bootstrap variable overrides */
+html[data-bs-theme="dark"] {
+    --bs-body-bg: #191919;
+    --bs-body-color: #e5e5e5;
+    --bs-border-color: rgba(255, 255, 255, 0.12);
+    --bs-link-color: #6ea8fe;
+    --bs-link-hover-color: #ffffff;
+}
+
+/* Apply the Bootstrap theme variables to the page */
+body {
+    background-color: var(--bs-body-bg);
+    color: var(--bs-body-color);
+}
+
+
+/* =========================================================
+   Navbar & Footer
+   ========================================================= */
+
+/* Glass-style sticky navbar background, applied via ::before so that
+   child elements (like the mobile menu) aren't nested inside a
+   backdrop-filter ancestor — nesting backdrop-filter breaks blur
+   rendering across Chrome, Safari, and Firefox */
+.site-nav {
+    background: transparent;
+}
+
+/* Blur surface for the navbar. Height extends via --collapse-extra
+   (set by JS) to cover the mobile dropdown when it's open, so the
+   top bar and dropdown share one continuous blurred region instead
+   of rendering as two separate, visibly seamed blur regions. */
+.site-nav::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 calc(-1 * var(--collapse-extra, 0px)) 0;
+    z-index: -1;
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    transition: inset 0.35s ease;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+/* Dark mode navbar background */
+html[data-bs-theme="dark"] .site-nav::before {
+    background: rgba(25, 25, 25, 0.72);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* Mobile: make the expanded menu overlay page content instead of
+   pushing it down, matching the overlay behavior on project pages.
+   Background/blur are intentionally omitted here — the shared
+   .site-nav::before surface above now covers this area too. */
+@media (max-width: 991.98px) {
+    .site-nav .container {
+        position: relative;
+    }
+
+    .site-nav .navbar-collapse {
+        position: absolute;
+        top: calc(100% + var(--bs-navbar-padding-y, 0.5rem));
+        left: 0;
+        right: 0;
+        z-index: 1031;
+    }
+
+    .site-nav .navbar-collapse .navbar-nav {
+        padding: 0 1.5rem 0.5rem;
+    }
+}
+
+/* Keep nav text consistent with the current theme */
+.site-nav .navbar-brand,
+.site-nav .nav-link {
+    color: inherit;
+}
+
+/* Nav hover and keyboard focus color */
+.site-nav .nav-link:hover,
+.site-nav .nav-link:focus {
+    color: var(--bs-link-hover-color);
+}
+
+/* Current page nav link */
+.site-nav .nav-link.active,
+.site-nav .nav-link[aria-current="page"] {
+    color: var(--bs-link-color);
+    font-weight: 600;
+}
+
+/* Divider between social links and the theme toggle */
+.nav-divider {
+    width: 1px;
+    height: 1.25rem;
+    background-color: var(--bs-border-color);
+    display: inline-block;
+}
+
+/* Mobile hamburger button spacing */
+.navbar-toggler {
+    padding: 0.35rem 0.5rem;
+}
+
+/* Remove Bootstrap's default focus ring from hamburger button */
+.navbar-toggler:focus {
+    box-shadow: none;
+}
+
+/* Custom hamburger icon that morphs into an X when the mobile
+   menu is expanded. Bootstrap toggles aria-expanded on this
+   button automatically, so no JS is needed here — pure CSS
+   driven off that attribute. */
+.navbar-toggler {
+    width: 26px;
+    height: 22px;
+    position: relative;
+}
+
+.toggler-bar {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background-color: var(--bs-body-color);
+    border-radius: 1px;
+    transition: transform 0.3s ease, opacity 0.3s ease, top 0.3s ease;
+}
+
+.top-bar {
+    top: 2px;
+}
+
+.middle-bar {
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.bottom-bar {
+    bottom: 2px;
+}
+
+/* Expanded state: morph into an X */
+.navbar-toggler[aria-expanded="true"] .top-bar {
+    top: 50%;
+    transform: translateY(-50%) rotate(45deg);
+}
+
+.navbar-toggler[aria-expanded="true"] .middle-bar {
+    opacity: 0;
+}
+
+.navbar-toggler[aria-expanded="true"] .bottom-bar {
+    bottom: 50%;
+    transform: translateY(50%) rotate(-45deg);
+}
+
+/* Footer links */
+.footer-link {
+    color: var(--bs-secondary-color);
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 0.2em;
+    opacity: 0.9;
+    transition: opacity 0.15s ease, color 0.15s ease;
+}
+
+.footer-link:hover,
+.footer-link:focus {
+    color: var(--bs-link-hover-color);
+    opacity: 1;
+    text-decoration-style: solid;
+}
+
+
+/* =========================================================
+   Buttons
+   ========================================================= */
+
+/* Override Bootstrap's primary button with custom accent variables */
+.btn-primary {
+    --bs-btn-bg: var(--brand-accent);
+    --bs-btn-border-color: var(--brand-accent);
+    --bs-btn-hover-bg: var(--brand-accent-hover);
+    --bs-btn-hover-border-color: var(--brand-accent-hover);
+    --bs-btn-active-bg: var(--brand-accent-hover);
+    --bs-btn-active-border-color: var(--brand-accent-hover);
+}
+
+/* Neutral button used for secondary actions */
+.btn-neutral {
+    background-color: rgba(0, 0, 0, 0.04);
+    border: 1px solid var(--bs-border-color);
+    color: var(--bs-body-color);
+}
+
+/* Light mode neutral button hover */
+.btn-neutral:hover {
+    background-color: rgba(0, 0, 0, 0.075);
+    border-color: var(--bs-border-color);
+    color: var(--bs-body-color);
+}
+
+/* Dark mode neutral button */
+html[data-bs-theme="dark"] .btn-neutral {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Dark mode neutral button hover */
+html[data-bs-theme="dark"] .btn-neutral:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: var(--bs-body-color);
+}
+
+/* Subtle blue focus ring for neutral buttons */
+.btn-neutral:focus,
+.btn-neutral:focus-visible {
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.10);
+}
+
+
+/* =========================================================
+   Home Page Hero
+   ========================================================= */
+
+/* Circular profile image wrapper */
+.profile-wrap {
+    width: min(180px, 100%);
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    overflow: hidden;
+    margin-inline: auto;
+}
+
+/* Slightly larger profile image on desktop */
+@media (min-width: 992px) {
+    .profile-wrap {
+        width: 220px;
+        margin-inline: 0;
+    }
+}
+
+/* Ensures the profile image fills the circular frame cleanly */
+.profile-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* Homepage hero typography on smaller screens */
+@media (max-width: 575.98px) {
+    .hero .eyebrow {
+        font-size: clamp(0.78rem, 6vw, 0.85rem);
+        line-height: 1.45;
+    }
+
+    .hero h1 {
+        font-size: 2.1rem;
+        line-height: 1.2;
+        text-wrap: balance;
+    }
+}
+
+/* Homepage hero buttons on smaller screens */
+@media (max-width: 399.98px) {
+    .hero-actions {
+        gap: 0.4rem;
+    }
+
+    .hero-actions .btn {
+        padding: 0.35rem 0.65rem;
+        font-size: 0.9rem;
+    }
+}
+
+
+/* =========================================================
+   Projects Page
+   ========================================================= */
+
+/* Makes the entire project card clickable without link styling */
+.project-card-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    height: 100%;
+}
+
+/* Project card base style */
+.project-card {
+    border: 1px solid var(--bs-border-color);
+    background-color: rgba(0, 0, 0, 0.025);
+    overflow: hidden;
+    transition: background-color 0.15s ease;
+    height: 100%;
+}
+
+/* Keeps card content stacked vertically */
+.project-card .card-body {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Light mode card hover */
+.project-card:hover {
+    background-color: rgba(0, 0, 0, 0.055);
+}
+
+/* Dark mode project card background */
+html[data-bs-theme="dark"] .project-card {
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+/* Dark mode card hover */
+html[data-bs-theme="dark"] .project-card:hover {
+    background-color: rgba(255, 255, 255, 0.09);
+}
+
+/* Prevent project card links from changing color on hover */
+.project-card-link:hover {
+    color: inherit;
+}
+
+/* Keeps project thumbnail images consistent */
+.project-card-img {
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    width: 100%;
+}
+
+/* Smaller project summary text */
+.project-card .card-text {
+    font-size: 0.8rem;
+    margin-bottom: 0;
+}
+
+/* Date and category line */
+.project-meta {
+    font-size: 0.9rem;
+    color: var(--bs-secondary-color);
+}
+
+/* Icons used inside project metadata, such as date and course */
+.project-meta i {
+    color: var(--bs-secondary-color);
+}
+
+/* Project title icon color, set per icon with CSS variables in HTML */
+.project-icon {
+    color: var(--project-icon-color, var(--bs-link-color));
+}
+
+/* Dark mode project title icon color */
+html[data-bs-theme="dark"] .project-icon {
+    color: var(--project-icon-color-dark, var(--project-icon-color, var(--bs-link-color)));
+}
+
+
+/* =========================================================
+   Project Detail Pages
+   ========================================================= */
+
+/* Project detail pages use a fixed navbar so the banner can sit behind it */
+.project-detail-page .site-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1030;
+}
+
+/* Banner image at the top of individual project pages */
+.project-detail-page .project-hero {
+    border-bottom: 1px solid var(--bs-border-color);
+}
+
+/* Controls the project banner size and cropping */
+.project-detail-page .project-hero-img {
+    width: 100%;
+    height: 260px;
+    object-fit: cover;
+    display: block;
+}
+
+@media (min-width: 992px) {
+    .project-detail-page .project-hero-img {
+        height: 320px;
+    }
+}
+
+/* Header area for project title, summary, and metadata */
+.project-detail-header {
+    max-width: none;
+}
+
+/* Large colored icon beside the project title */
+.project-detail-icon {
+    color: var(--project-icon-color, var(--bs-link-color));
+    font-size: 2rem;
+    line-height: 1;
+}
+
+html[data-bs-theme="dark"] .project-detail-icon {
+    color: var(--project-icon-color-dark, var(--project-icon-color, var(--bs-link-color)));
+}
+
+/* Adds consistent spacing between major project sections */
+.project-section {
+    margin-top: 3rem;
+}
+
+/* Section headings on project detail pages */
+.project-section h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--bs-border-color);
+}
+
+/* Section heading icons */
+.project-section h2 i {
+    color: var(--bs-body-color);
+}
+
+/* Slightly reduces section heading icon size */
+.section-heading-icon {
+    font-size: 1.2rem;
+}
+
+/* Keep long text sections full width inside the Bootstrap container */
+.project-section>p {
+    max-width: none;
+}
+
+/* Skill pill layout used on project detail pages */
+.skill-pill {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 999px;
+    padding: 0.35rem 0.65rem;
+    font-size: 0.9rem;
+    background-color: rgba(0, 0, 0, 0.025);
+}
+
+html[data-bs-theme="dark"] .skill-pill {
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+/* Link/file cards used for project resources */
+.project-resource-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: inherit;
+    text-decoration: none;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.75rem;
+    padding: 1rem;
+    background-color: rgba(0, 0, 0, 0.025);
+}
+
+/* Light mode resource link hover */
+.project-resource-link:hover {
+    color: inherit;
+    background-color: rgba(0, 0, 0, 0.055);
+}
+
+/* Resource link icons */
+.project-resource-link i {
+    color: var(--bs-body-color);
+    font-size: 1.15rem;
+}
+
+/* Dark mode resource link background */
+html[data-bs-theme="dark"] .project-resource-link {
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+/* Dark mode resource link hover */
+html[data-bs-theme="dark"] .project-resource-link:hover {
+    background-color: rgba(255, 255, 255, 0.09);
+}
+
+/* Screenshot/media containers */
+.project-media-card {
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.75rem;
+    padding: 1rem;
+    background-color: rgba(0, 0, 0, 0.025);
+}
+
+/* Dark mode screenshot/media containers */
+html[data-bs-theme="dark"] .project-media-card {
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+/* Screenshot/media card headings */
+.project-media-card h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+/* Optional descriptive text inside screenshot/media cards */
+.project-media-card p {
+    font-size: 0.95rem;
+    color: var(--bs-secondary-color);
+    margin-bottom: 1rem;
+}
+
+/* Screenshot/media images */
+.project-media-img {
+    width: 100%;
+    border-radius: 0.35rem;
+    display: block;
+    cursor: zoom-in;
+}
+
+/* Cropped preview for unusually tall screenshots */
+.project-media-preview {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.35rem;
+}
+
+/* Limits tall images while keeping the full image available in the modal */
+.project-media-img-thumb {
+    height: clamp(260px, 24vw, 360px);
+    object-fit: cover;
+    object-position: top;
+}
+
+/* Subtle fade that hints the preview is cropped */
+.project-media-preview::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4rem;
+    pointer-events: none;
+    background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.85));
+}
+
+html[data-bs-theme="dark"] .project-media-preview::after {
+    background: linear-gradient(to bottom, transparent, rgba(25, 25, 25, 0.85));
+}
+
+/* =========================================================
+   Image Modal
+   ========================================================= */
+
+/* Fullscreen image modal used for project screenshots */
+.image-modal .modal-content {
+    min-height: 100vh;
+}
+
+/* Centers the modal image and gives the close button room */
+.image-modal-body {
+    min-height: 100vh;
+    padding: 3rem 1rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Close button fixed in the top-right corner of the modal. Always
+   white/frosted regardless of site theme. --bs-btn-close-filter is
+   explicitly reset to none here to cancel Bootstrap's automatic
+   dark-mode icon inversion, since our background never changes. */
+.image-modal-close {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 1060;
+    background-color: rgba(120, 120, 128, 0.4);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    border-radius: 999px;
+    padding: 0.75rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+    --bs-btn-close-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23fff'%3e%3cpath d='M.293.293a1 1 0 0 1 1.414 0L8 6.586 14.293.293a1 1 0 1 1 1.414 1.414L9.414 8l6.293 6.293a1 1 0 0 1-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 0 1-1.414-1.414L6.586 8 .293 1.707a1 1 0 0 1 0-1.414'/%3e%3c/svg%3e");
+    --bs-btn-close-filter: none;
+}
+
+.modal.show .image-modal-close {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* Nudge the close button up slightly on mobile so it lines up
+   with the hamburger toggle instead of poking out slightly below it */
+@media (max-width: 991.98px) {
+    .image-modal-close {
+        top: 0.9rem;
+    }
+}
+
+/* Hint badge showing the zoom interaction. Same always-white
+   frosted treatment as the close button. */
+.image-modal-hint {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1060;
+    display: flex;
+    align-items: center;
+    background-color: rgba(120, 120, 128, 0.4);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    color: #ffffff;
+    ;
+    -webkit-text-stroke: 0.75px;
+    border-radius: 999px;
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.modal.show .image-modal-hint:not(.is-hidden) {
+    opacity: 1;
+}
+
+/* Default modal image view: fit image to screen height */
+.image-modal-img {
+    max-width: 100%;
+    max-height: calc(100vh - 4rem);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    cursor: zoom-in;
+}
+
+/* Zoomed modal image view — actual size is set inline by JS as a
+   multiple of the image's fitted size, so it stays consistent
+   across any image aspect ratio */
+.image-modal-img.is-zoomed {
+    max-width: none;
+    max-height: none;
+    height: auto;
+    cursor: zoom-out;
+}
+
+/* Allows scrolling when the image is zoomed; alignment on each
+   axis is set dynamically by JS based on whether the zoomed
+   image actually overflows the container in that direction */
+.image-modal-body.is-zoomed {
+    overflow: auto;
+}
+
+/* =========================================================
+   Resume Page
+   ========================================================= */
+
+/* Logo images used in resume cards */
+.resume-logo {
+    width: 88px;
+    height: 88px;
+    object-fit: contain;
+    border-radius: 0.35rem;
+    display: block;
+}
+
+/* Colored icons used inside resume skill/course cards */
+.resume-card-icon {
+    color: var(--project-icon-color, var(--bs-body-color));
+}
+
+html[data-bs-theme="dark"] .resume-card-icon {
+    color: var(--project-icon-color-dark, var(--project-icon-color, var(--bs-body-color)));
+}
+
+/* Keep resume card body text consistent with the rest of the page */
+.resume-page .project-media-card p {
+    color: var(--bs-body-color);
+}
+
+/* Keep resume metadata muted */
+.resume-page .project-media-card .project-meta {
+    color: var(--bs-secondary-color);
+}
+
+/* Full-width toggle button styled to match the card sections above it */
+.additional-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.75rem;
+    padding: 1.25rem 1.5rem;
+    background-color: rgba(0, 0, 0, 0.025);
+    color: var(--bs-body-color);
+    font-size: 1.2rem;
+    font-weight: 600;
+    text-align: left;
+    transition: background-color 0.15s ease;
+}
+
+/* Shrink the toggle button's text/icon at narrow widths so the
+   label stays on one line instead of wrapping */
+@media (max-width: 575.98px) {
+    .additional-toggle {
+        font-size: 1rem;
+        padding: 1rem 1.25rem;
+    }
+}
+
+/* Groups the show/hide label with the chevron on the right side
+   of the toggle button */
+.additional-toggle .toggle-state {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Secondary/muted styling so the label doesn't compete with the
+   main title text for attention */
+.additional-toggle .toggle-label {
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: var(--bs-secondary-color);
+}
+
+.additional-toggle:hover {
+    background-color: rgba(0, 0, 0, 0.055);
+    color: var(--bs-body-color);
+}
+
+html[data-bs-theme="dark"] .additional-toggle {
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+html[data-bs-theme="dark"] .additional-toggle:hover {
+    background-color: rgba(255, 255, 255, 0.09);
+}
+
+/* Chevron rotates 180° when the section is expanded */
+.additional-toggle .bi-chevron-down {
+    transition: transform 0.3s ease;
+}
+
+.additional-toggle[aria-expanded="true"] .bi-chevron-down {
+    transform: rotate(180deg);
+}
