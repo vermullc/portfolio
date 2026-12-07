@@ -29,13 +29,13 @@ html[data-bs-theme="light"] {
 
 /* Dark mode Bootstrap variable overrides */
 html[data-bs-theme="dark"] {
-    --bs-body-bg: #191919;
+    --bs-body-bg: #141414;
     --bs-body-color: #e5e5e5;
     --bs-border-color: rgba(255, 255, 255, 0.12);
     --bs-link-color: #6ea8fe;
     --bs-link-hover-color: #ffffff;
     --accent-rgb: 110, 168, 254;
-    --surface: #212121;
+    --surface: #222222;
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
     --shadow-lg: 0 14px 32px -14px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(var(--accent-rgb), 0.22);
     --shadow-card-hover: 0 6px 16px -8px rgba(0, 0, 0, 0.7);
@@ -203,36 +203,157 @@ body.project-detail-page::before {
     background: rgba(255, 255, 255, 0.72);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    transition: inset 0.35s ease;
+    transition: inset 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     border-bottom: 1px solid rgba(0, 0, 0, 0.08);
 }
 
 /* Dark mode navbar background */
 html[data-bs-theme="dark"] .site-nav::before {
-    background: rgba(25, 25, 25, 0.72);
+    background: rgba(20, 20, 20, 0.72);
     border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-/* Mobile: make the expanded menu overlay page content instead of
-   pushing it down, matching the overlay behavior on project pages.
-   Background/blur are intentionally omitted here — the shared
-   .site-nav::before surface above now covers this area too. */
+/* Mobile: the menu opens as a full-screen overlay. The top bar (brand and
+   X button) stays visible above it, the three page links sit centered in
+   the space below, and LinkedIn, GitHub and the theme toggle sit at the
+   bottom. The blur surface (.site-nav::before) is stretched to cover the
+   whole screen by nav-blur.js, which also locks page scrolling while the
+   menu is open. */
 @media (max-width: 991.98px) {
+    html.nav-open {
+        overflow: hidden;
+    }
+
     .site-nav .container {
         position: relative;
     }
 
+    /* Keep the brand and X button above the overlay so they stay clickable */
+    .site-nav .navbar-brand,
+    .site-nav .navbar-toggler {
+        position: relative;
+        z-index: 2;
+    }
+
     .site-nav .navbar-collapse {
-        position: absolute;
-        top: calc(100% + var(--bs-navbar-padding-y, 0.5rem));
-        left: 0;
-        right: 0;
-        z-index: 1031;
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        padding: var(--nav-h, 3.75rem) 1.5rem calc(1.75rem + env(safe-area-inset-bottom));
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    .site-nav .navbar-collapse.show,
+    .site-nav .navbar-collapse.collapsing {
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Bootstrap animates the height from 0 while opening. The overlay is
+       always full screen, so the height stays fixed. The backdrop grows
+       (see .site-nav::before) and the menu items fade down into place a
+       beat later, one after another, using the same easing as the High
+       School Background reveal. Bootstrap waits for the transition time
+       below before it finishes opening, so it needs to cover the whole
+       stagger (last delay + item duration). */
+    .site-nav .navbar-collapse.collapsing {
+        height: auto !important;
+        transition-duration: 0.55s;
+    }
+
+    .navbar-toggler[aria-expanded="false"] + .navbar-collapse.collapsing {
+        transition-duration: 0.4s;
+    }
+
+    .navbar-toggler[aria-expanded="true"] + .navbar-collapse.collapsing .navbar-nav > .nav-item {
+        animation: menu-item-in 0.35s cubic-bezier(0.4, 0, 0.2, 1) both;
+    }
+
+    .navbar-toggler[aria-expanded="true"] + .navbar-collapse.collapsing .navbar-nav > .nav-item:nth-child(1) { animation-delay: 0.08s; }
+    .navbar-toggler[aria-expanded="true"] + .navbar-collapse.collapsing .navbar-nav > .nav-item:nth-child(2) { animation-delay: 0.12s; }
+    .navbar-toggler[aria-expanded="true"] + .navbar-collapse.collapsing .navbar-nav > .nav-item:nth-child(3) { animation-delay: 0.16s; }
+    .navbar-toggler[aria-expanded="true"] + .navbar-collapse.collapsing .navbar-nav > .nav-item:nth-child(4) { animation-delay: 0.20s; }
+
+    /* Closing: everything fades out together right away while the
+       backdrop retracts */
+    .navbar-toggler[aria-expanded="false"] + .navbar-collapse.collapsing .navbar-nav > .nav-item {
+        animation: menu-item-in 0.2s cubic-bezier(0.4, 0, 0.2, 1) reverse both;
     }
 
     .site-nav .navbar-collapse .navbar-nav {
-        padding: 0 1.5rem 0.5rem;
+        flex: 1;
+        width: 100%;
+        margin: 0 !important;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0;
     }
+
+    /* Free space is split above the first link and below the third, which
+       centers the three links and leaves the last item (social icons and
+       theme toggle) at the bottom of the screen. */
+    .site-nav .navbar-collapse .navbar-nav > .nav-item:first-child {
+        margin-top: auto;
+    }
+
+    .site-nav .navbar-collapse .navbar-nav > .nav-item:nth-child(3) {
+        margin-bottom: auto;
+    }
+
+    /* Large page links, with an underline that matches the desktop one */
+    .site-nav .navbar-collapse .navbar-nav > .nav-item > .nav-link {
+        position: relative;
+        display: inline-block;
+        padding: 0.35rem 0;
+        font-size: 2rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+    }
+
+    .site-nav .navbar-collapse .navbar-nav > .nav-item > .nav-link::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0.1rem;
+        height: 3px;
+        border-radius: 3px;
+        background: currentColor;
+        transform: scaleX(0);
+        transform-origin: center;
+        transition: transform 0.25s ease-out;
+    }
+
+    .site-nav .navbar-collapse .navbar-nav > .nav-item > .nav-link:focus-visible::after,
+    .site-nav .navbar-collapse .navbar-nav > .nav-item > .nav-link:active::after {
+        transform: scaleX(1);
+    }
+
+    /* The current page's underline draws in a moment after the menu opens */
+    .site-nav .navbar-collapse .navbar-nav > .nav-item > .nav-link.active::after {
+        transform: scaleX(1);
+        animation: nav-underline-in 0.4s ease-out 0.3s backwards;
+    }
+
+    /* Social icons and theme toggle: centered row at the bottom, larger */
+    .site-nav .navbar-collapse .d-flex {
+        justify-content: center;
+        gap: 1.5rem !important;
+    }
+
+    .site-nav .navbar-collapse .d-flex .nav-link {
+        font-size: 1.5rem;
+    }
+
+    .site-nav .navbar-collapse .nav-divider {
+        height: 1.5rem;
+    }
+}
+
+@keyframes menu-item-in {
+    from { opacity: 0; transform: translateY(-0.75rem); }
+    to   { opacity: 1; transform: translateY(0); }
 }
 
 /* Keep nav text consistent with the current theme */
@@ -784,6 +905,21 @@ html[data-bs-theme="dark"] .project-detail-icon {
     margin-bottom: 1rem;
 }
 
+.project-media-card li {
+    font-size: 0.95rem;
+}
+
+@media (max-width: 575.98px) {
+    .project-media-card li {
+        font-size: 0.9rem;
+        line-height: 1.55;
+    }
+
+    .project-media-card ul {
+        padding-left: 1.1rem;
+    }
+}
+
 /* Screenshot/media images. A very slight lift on hover shows they open
    full screen. */
 .project-media-img {
@@ -968,6 +1104,7 @@ html[data-bs-theme="dark"] .resume-card-icon {
 /* Keep resume metadata muted */
 .resume-page .project-media-card .project-meta {
     color: var(--bs-secondary-color);
+    font-size: 0.9rem;
 }
 
 /* Full-width toggle button styled to match the card sections above it */
@@ -1124,6 +1261,14 @@ html[data-bs-theme="dark"] .btn.btn-neutral:active {
     #additionalBackground.collapsing {
         transition: none;
         animation: none !important;
+    }
+
+    .site-nav .navbar-collapse.collapsing .navbar-nav > .nav-item {
+        animation: none !important;
+    }
+
+    .site-nav::before {
+        transition: none;
     }
 
     .additional-toggle .bi-chevron-down {
